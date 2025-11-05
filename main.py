@@ -2,7 +2,7 @@ import pygame
 import math
 import random
 
-# Константы
+#
 WIDTH, HEIGHT = 800, 800
 CENTER = (WIDTH // 2, HEIGHT // 2)
 MAX_RANGE_KM = 250
@@ -11,19 +11,19 @@ RADIUS = int(MAX_RANGE_KM * PIXELS_PER_KM)
 MAX_SPEED_KMH = 900
 FPS = 60
 
-# Инициализация
+#
 pygame.init()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("РЛС с движущимися дугами")
 font = pygame.font.SysFont("Arial", 14)
 clock = pygame.time.Clock()
 
-# Цвета
+#
 BLACK = (0, 0, 0)
 GREEN = (0, 255, 0)
 DARK_GREEN = (0, 100, 0)
 
-# Цели
+# Targets display
 targets = []
 for i in range(1, 16):
     r = random.uniform(20, MAX_RANGE_KM)
@@ -38,7 +38,7 @@ for i in range(1, 16):
         "heading": heading
     })
 
-# Вращение луча
+# Rotate beam
 angle = 0
 rotation_speed = 0.5
 
@@ -55,7 +55,7 @@ def draw_arc(x, y, radius, az_deg, width=2, color=GREEN):
     pygame.draw.arc(screen, color, rect, start_angle, end_angle, width)
 
 def update_target(t):
-    # Перемещение цели по курсу
+    # Target move
     dx = t["speed"] / 3600 * math.sin(math.radians(t["heading"]))
     dy = t["speed"] / 3600 * math.cos(math.radians(t["heading"]))
     x, y = polar_to_cartesian(t["r"], t["az"])
@@ -71,13 +71,13 @@ while running:
     dt = clock.tick(FPS) / 1000
     screen.fill(BLACK)
 
-    # Кольца дальности
+    # Ranges
     for r in range(50, MAX_RANGE_KM + 1, 50):
         pygame.draw.circle(screen, DARK_GREEN, CENTER, int(r * PIXELS_PER_KM), 1)
         label = font.render(f"{r} км", True, DARK_GREEN)
         screen.blit(label, (CENTER[0] + int(r * PIXELS_PER_KM) + 5, CENTER[1]))
 
-    # Азимутальные отметки
+    # Az
     for az in range(0, 360, 30):
         x, y = polar_to_cartesian(RADIUS, az)
         pygame.draw.line(screen, DARK_GREEN, CENTER, (x, y), 1)
@@ -85,7 +85,7 @@ while running:
         label = font.render(f"{az}°", True, DARK_GREEN)
         screen.blit(label, (lx - 10, ly - 10))
 
-    # Отображение целей
+    # Display target
     for t in targets:
         if t["r"] <= MAX_RANGE_KM:
             tx, ty = polar_to_cartesian(t["r"], t["az"])
@@ -96,7 +96,7 @@ while running:
                 label = font.render(info, True, GREEN)
                 screen.blit(label, (int(tx) + 10, int(ty) - 10))
 
-    # Отрисовка луча
+    # Pictyres beam
     lx, ly = polar_to_cartesian(RADIUS, angle)
     pygame.draw.line(screen, GREEN, CENTER, (lx, ly), 2)
     angle = (angle + rotation_speed) % 360
